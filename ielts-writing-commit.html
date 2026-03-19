@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Writing Commit</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" onload="initGoogleAuth()" async defer></script>
+<style>
+  :root {
+    --bg:#0a0a0c; --surface:#111113; --surface2:#18181b; --surface3:#202024;
+    --border:#252528; --border2:#333338; --text:#e2e2e6; --text-muted:#636369;
+    --text-dim:#2e2e33; --accent:#b8f54a; --accent-dim:rgba(184,245,74,0.1);
+    --red:#ff4f4f; --red-dim:rgba(255,79,79,0.1); --amber:#f0a020; --amber-dim:rgba(240,160,32,0.1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.35;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E")}
+
+  /* TOPBAR */
+  .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:52px;background:var(--bg);border-bottom:1px solid var(--border)}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+  .logo span{color:var(--text-muted);font-weight:400}
+  .topbar-right{display:flex;align-items:center;gap:10px}
+  .badge{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid var(--border2);color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase}
+  .badge.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+  .badge.warn{border-color:var(--amber);color:var(--amber);background:var(--amber-dim)}
+  .autosave{font-size:10px;color:var(--text-dim);display:flex;align-items:center;gap:5px;letter-spacing:.06em;text-transform:uppercase}
+  .autosave-dot{width:6px;height:6px;border-radius:50%;background:var(--text-dim);transition:background .3s}
+  .autosave-dot.saved{background:var(--accent)}
+
+  /* SESSION BAR */
+  .session-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 28px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .session-bar .field{display:flex;flex-direction:column;gap:4px}
+  .session-bar .field label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+  .session-bar .field input,.session-bar .field select{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:6px 10px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+  .session-bar .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%236b6b72' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;cursor:pointer}
+  .session-bar .field input:focus,.session-bar .field select:focus{border-color:var(--accent)}
+  .session-bar .field input::placeholder{color:var(--text-dim)}
+
+  /* TABS BAR */
+  .tabs-bar{display:flex;align-items:center;padding:0 28px;border-bottom:1px solid var(--border);background:var(--bg);overflow-x:auto}
+  .tabs-bar::-webkit-scrollbar{height:2px}
+  .tabs-bar::-webkit-scrollbar-thumb{background:var(--border2)}
+  .tab{display:flex;align-items:center;gap:7px;padding:0 16px;height:44px;cursor:pointer;border-bottom:2px solid transparent;font-size:12px;color:var(--text-muted);white-space:nowrap;transition:all .15s;flex-shrink:0}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab .tab-label{font-family:'DM Mono',monospace;letter-spacing:.04em}
+  .tab .tab-timer{font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+  .tab.active .tab-timer{color:var(--accent)}
+  .tab .tab-timer.running{color:var(--accent)}
+  .tab .tab-timer.overtime{color:var(--red)}
+  .tab .tab-wc{font-size:10px;color:var(--text-dim)}
+  .tab.active .tab-wc{color:var(--text-muted)}
+  .tab .tab-close{font-size:13px;color:var(--text-dim);border-radius:3px;padding:0 3px;line-height:1;transition:color .15s;cursor:pointer}
+  .tab .tab-close:hover{color:var(--red)}
+  .tab-add{display:flex;align-items:center;gap:6px;padding:0 14px;height:44px;cursor:pointer;font-size:12px;color:var(--text-muted);white-space:nowrap;flex-shrink:0;transition:color .15s;border-left:1px solid var(--border);margin-left:4px}
+  .tab-add:hover{color:var(--accent)}
+  .tab-add .plus{font-size:16px;line-height:1}
+
+  /* MAIN */
+  .app{display:grid;grid-template-columns:1fr 300px;min-height:calc(100vh - 52px - 56px - 44px)}
+
+  /* ESSAY PANEL */
+  .essay-panel{display:none;flex-direction:column;border-right:1px solid var(--border)}
+  .essay-panel.active{display:flex}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .essay-panel.active{animation:fadeIn .2s ease both}
+
+  .essay-top{padding:20px 32px 16px;border-bottom:1px solid var(--border)}
+  .section-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:7px}
+  .prompt-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:11px 13px;color:var(--text);font-family:'Instrument Serif',serif;font-size:17px;line-height:1.5;outline:none;resize:none;min-height:62px;transition:border-color .15s;margin-bottom:12px}
+  .prompt-input:focus{border-color:var(--accent);background:var(--surface3)}
+  .prompt-input::placeholder{color:var(--text-dim);font-style:italic}
+  .task-type-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .task-type-row label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);flex-shrink:0}
+  .task-type-row select{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:6px 24px 6px 10px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%236b6b72' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;transition:border-color .15s}
+  .task-type-row select:focus{border-color:var(--accent)}
+
+  /* image upload */
+  .img-upload-area{border:1px dashed var(--border2);border-radius:7px;padding:14px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:0;position:relative}
+  .img-upload-area:hover{border-color:var(--accent);background:var(--accent-dim)}
+  .img-upload-area.has-image{padding:0;overflow:hidden}
+  .img-upload-area img{width:100%;max-height:200px;object-fit:contain;display:block;border-radius:6px}
+  .img-placeholder{color:var(--text-muted);font-size:12px}
+  .img-placeholder .icon{font-size:20px;margin-bottom:5px;display:block}
+  .img-remove{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.75);border:1px solid var(--border2);color:var(--text-muted);border-radius:4px;padding:2px 7px;font-size:11px;cursor:pointer;display:none}
+  .img-upload-area.has-image .img-remove{display:block}
+  .img-upload-area.has-image:hover .img-remove{color:var(--red);border-color:var(--red)}
+
+  /* editor */
+  .essay-write{padding:20px 32px 32px;display:flex;flex-direction:column;flex:1}
+  .editor-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px}
+  .editor{flex:1;width:100%;min-height:360px;background:transparent;border:1px solid var(--border);border-radius:8px;padding:22px 26px;color:var(--text);font-family:'Instrument Serif',serif;font-size:17px;line-height:1.8;outline:none;resize:none;caret-color:var(--accent);transition:border-color .15s}
+  .editor:focus{border-color:var(--border2)}
+  .editor::placeholder{color:var(--text-dim);font-style:italic}
+  .editor-footer{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px}
+  .word-count{font-size:12px;color:var(--text-muted)}
+  .word-count span{font-size:22px;font-family:'Syne',sans-serif;font-weight:700;color:var(--text);margin-right:3px}
+  .word-target{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .word-target.met{color:var(--accent)}
+  .no-check-label{font-size:10px;color:var(--text-dim);letter-spacing:.05em}
+
+  /* SIDEBAR */
+  .sidebar{grid-column:2;grid-row:1;display:flex;flex-direction:column;padding:18px 18px;gap:16px;overflow-y:auto}
+  .sidebar::-webkit-scrollbar{width:3px}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border2)}
+
+  .timer-block{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center}
+  .timer-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+  .task-select{display:flex;gap:5px;margin-bottom:10px}
+  .task-btn{flex:1;padding:6px 4px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text-muted);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.04em;cursor:pointer;transition:all .15s;text-transform:uppercase;text-align:center}
+  .task-btn.selected{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+  .progress-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-bottom:10px}
+  .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 1s linear;width:0%}
+  .progress-fill.overtime{background:var(--red)}
+  .timer-display{font-family:'Syne',sans-serif;font-weight:800;font-size:44px;line-height:1;color:var(--text);letter-spacing:-.02em;transition:color .3s;margin-bottom:3px}
+  .timer-display.running{color:var(--accent)}
+  .timer-display.overtime{color:var(--red)}
+  .timer-sub{font-size:11px;color:var(--text-muted);margin-bottom:14px;min-height:14px}
+  .timer-controls{display:flex;gap:7px;justify-content:center}
+  .btn{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;padding:8px 14px;border-radius:6px;border:1px solid var(--border2);background:var(--surface2);color:var(--text-muted);cursor:pointer;transition:all .15s;text-transform:uppercase}
+  .btn:hover{border-color:var(--text-muted);color:var(--text)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#0a0a0c;font-weight:500}
+  .btn.primary:hover{background:#cbff60}
+
+  .info-block,.export-block,.history-block{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .info-block .section-label,.export-block .section-label,.history-block .section-label{margin-bottom:10px}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+  .info-row:last-child{border-bottom:none}
+  .info-row .key{color:var(--text-muted)}
+  .info-row .val{color:var(--text);font-weight:500}
+  .info-row .val.green{color:var(--accent)}
+  .info-row .val.red{color:var(--red)}
+  .info-row .val.amber{color:var(--amber)}
+
+  .export-btn-big{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:7px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;margin-bottom:7px}
+  .export-btn-big:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+  .export-all-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--text-muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;margin-top:4px}
+  .export-all-btn:hover{border-color:var(--amber);color:var(--amber)}
+  .submit-btn{width:100%;padding:14px;border-radius:8px;border:none;background:var(--accent);color:#0a0a0c;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:10px;transition:all .2s;box-shadow:0 0 20px var(--accent-glow)}
+  .submit-btn:hover{background:#cbff60;box-shadow:0 0 32px rgba(184,245,74,0.4);transform:translateY(-1px)}
+  .submit-btn:active{transform:translateY(0)}
+  .export-note{font-size:10px;color:var(--text-muted);text-align:center;line-height:1.5;margin-top:7px}
+
+  .history-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto}
+  .history-list::-webkit-scrollbar{width:3px}
+  .history-list::-webkit-scrollbar-thumb{background:var(--border2)}
+  .history-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 10px;cursor:pointer;transition:border-color .15s}
+  .history-item:hover{border-color:var(--border2)}
+  .history-item .h-task{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+  .history-item .h-prompt{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;font-family:'Instrument Serif',serif}
+  .history-item .h-meta{font-size:10px;color:var(--text-muted);display:flex;gap:10px}
+  .empty-history{font-size:12px;color:var(--text-dim);text-align:center;padding:16px 0}
+
+  /* MODAL */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:26px;width:520px;max-width:92vw;max-height:80vh;overflow-y:auto}
+  .modal h2{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:5px}
+  .modal-sub{font-size:12px;color:var(--text-muted);margin-bottom:16px}
+  .modal-content{font-family:'Instrument Serif',serif;font-size:15px;line-height:1.75;color:var(--text);white-space:pre-wrap;background:var(--surface2);border-radius:7px;padding:16px;margin-bottom:14px;border:1px solid var(--border)}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface3);border:1px solid var(--border2);border-radius:7px;padding:11px 18px;font-size:13px;color:var(--text);z-index:9998;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .sidebar{grid-column:1;border-top:1px solid var(--border)}
+    .essay-panel{border-right:none}
+    .session-bar{gap:8px}
+    .essay-top,.essay-write{padding-left:16px;padding-right:16px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">IELTS <span>/</span> Writing Commit</div>
+  <div class="topbar-right">
+    <div class="autosave">
+      <div class="autosave-dot" id="autosaveDot"></div>
+      <span id="autosaveText">unsaved</span>
+    </div>
+    <div class="badge" id="statusBadge">READY</div>
+  </div>
+</header>
+
+<div class="session-bar">
+  <div class="field">
+    <label>Student Name</label>
+    <input type="text" id="studentName" placeholder="Nguyen Van A" autocomplete="off" spellcheck="false" style="width:190px">
+  </div>
+  <div class="field">
+    <label>Instructor</label>
+    <input type="text" id="instructorName" placeholder="Teacher" spellcheck="false" style="width:140px">
+  </div>
+  <div class="field">
+    <label>Target Band</label>
+    <select id="targetBand" style="width:90px">
+      <option value="">—</option>
+      <option>5.0</option><option>5.5</option><option>6.0</option>
+      <option>6.5</option><option>7.0</option><option>7.5</option><option>8.0</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Date</label>
+    <input type="text" id="sessionDate" readonly style="width:120px">
+  </div>
+  <div class="field">
+    <label>Notes for teacher</label>
+    <input type="text" id="sessionNotes" placeholder="e.g. first attempt, timed…" spellcheck="false" style="width:220px">
+  </div>
+</div>
+
+<div class="tabs-bar" id="tabsBar">
+  <div class="tab-add" onclick="addEssay()">
+    <span class="plus">＋</span>
+    <span>New Essay</span>
+  </div>
+</div>
+
+<div class="app" id="appGrid">
+  <aside class="sidebar" id="sidebar">
+
+    <div class="timer-block">
+      <div class="timer-label">// Stopwatch</div>
+      <div class="task-select">
+        <div class="task-btn" id="taskBtn1" onclick="selectTask(1)">T1 · 20m</div>
+        <div class="task-btn selected" id="taskBtn2" onclick="selectTask(2)">T2 · 40m</div>
+        <div class="task-btn" id="taskBtnFree" onclick="selectTask(0)">Free</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-sub" id="timerSub">Press START to begin</div>
+      <div class="timer-controls">
+        <button class="btn primary" id="startBtn" onclick="toggleTimer()">START</button>
+        <button class="btn" onclick="resetTimer()">RESET</button>
+      </div>
+    </div>
+
+    <div class="info-block">
+      <div class="section-label">// Active Essay Stats</div>
+      <div class="info-row"><span class="key">Essay</span><span class="val" id="statEssay">—</span></div>
+      <div class="info-row"><span class="key">Task</span><span class="val" id="statTask">—</span></div>
+      <div class="info-row"><span class="key">Words</span><span class="val" id="statWords">0</span></div>
+      <div class="info-row"><span class="key">Words/min</span><span class="val" id="statWpm">—</span></div>
+      <div class="info-row"><span class="key">Time</span><span class="val" id="statTime">00:00</span></div>
+      <div class="info-row"><span class="key">Status</span><span class="val green" id="statStatus">Ready</span></div>
+    </div>
+
+    <div class="export-block">
+      <div class="section-label">// Export</div>
+      <button class="export-btn-big" onclick="exportActive()">📄 Active → Google Docs</button>
+      <button class="export-all-btn" onclick="exportAll()">📦 Export ALL → Google Docs</button>
+      <div class="export-note" style="margin-bottom:12px">Đăng nhập Google 1 lần → tự upload & mở Google Docs luôn</div>
+      <button class="submit-btn" onclick="exportActive()">✦ SUBMIT</button>
+    </div>
+
+    <div class="history-block">
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center">
+        <span>// History (24h)</span>
+        <span style="font-size:10px;color:var(--text-muted);cursor:pointer" onclick="clearHistory()">clear</span>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-history">No sessions yet</div>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal">
+    <h2 id="modalTitle">Session</h2>
+    <div class="modal-sub" id="modalSub"></div>
+    <div class="modal-content" id="modalContent"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModalDirect()">Close</button>
+      <button class="btn primary" onclick="loadHistorySession()">Load into new essay</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let essays = [];
+let activeId = null;
+let timerInterval = null;
+let isRunning = false;
+let selectedTask = 2;
+const taskTargets = {1:20*60, 2:40*60, 0:0};
+const wordTargets  = {1:150,   2:250,   0:0};
+let modalSession = null;
+
+/* ════════════════════════════════
+   INIT
+════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('sessionDate').value = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  ['studentName','instructorName','targetBand','sessionNotes'].forEach(id =>
+    document.getElementById(id).addEventListener('input', debouncedAutoSave));
+  cleanOldHistory();
+  renderHistory();
+  if (!restoreDraft()) addEssay();
+  setInterval(autoSave, 12000);
+});
+
+/* ════════════════════════════════
+   ESSAY LIFECYCLE
+════════════════════════════════ */
+function mkEssay(idx) {
+  return {id: Date.now()+Math.random(), label:`Essay ${idx}`, taskType:'Task 2 — Essay',
+          prompt:'', essay:'', chartImg:null, elapsed:0, selectedTask:2};
+}
+
+function addEssay() {
+  const e = mkEssay(essays.length+1);
+  essays.push(e);
+  buildTab(e);
+  buildPanel(e);
+  switchTo(e.id);
+  autoSave();
+}
+
+function switchTo(id) {
+  activeId = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.id==id));
+  document.querySelectorAll('.essay-panel').forEach(p => p.classList.toggle('active', p.dataset.id==id));
+  const e = getE(id);
+  if (!e) return;
+  selectedTask = e.selectedTask;
+  syncTaskBtns();
+  refreshStats(e);
+  syncTimerDisplay(e);
+}
+
+function removeEssay(id) {
+  if (essays.length<=1) { showToast('Need at least one essay'); return; }
+  if (!confirm('Remove this essay?')) return;
+  essays = essays.filter(e=>e.id!==id);
+  document.querySelector(`.tab[data-id="${id}"]`)?.remove();
+  document.querySelector(`.essay-panel[data-id="${id}"]`)?.remove();
+  if (activeId==id) switchTo(essays[essays.length-1].id);
+  renumber();
+  autoSave();
+}
+
+function getE(id) { return essays.find(e=>e.id==id); }
+function activeE() { return getE(activeId); }
+function renumber() {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const e=getE(t.dataset.id);
+    if(e){e.label=`Essay ${i+1}`;t.querySelector('.tab-label').textContent=e.label;}
+  });
+}
+
+/* ════════════════════════════════
+   BUILD TAB
+════════════════════════════════ */
+function buildTab(e) {
+  const tab = document.createElement('div');
+  tab.className = 'tab';
+  tab.dataset.id = e.id;
+  tab.innerHTML = `<span class="tab-label">${e.label}</span>
+    <span class="tab-timer" id="tt_${e.id}">00:00</span>
+    <span class="tab-wc" id="tw_${e.id}">0w</span>
+    <span class="tab-close" onclick="rmBtn(event,'${e.id}')">✕</span>`;
+  tab.addEventListener('click', ev=>{if(!ev.target.classList.contains('tab-close'))switchTo(e.id);});
+  document.getElementById('tabsBar').insertBefore(tab, document.querySelector('.tab-add'));
+}
+function rmBtn(ev,id){ev.stopPropagation();removeEssay(id);}
+
+/* ════════════════════════════════
+   BUILD PANEL
+════════════════════════════════ */
+function buildPanel(e) {
+  const p = document.createElement('div');
+  p.className = 'essay-panel';
+  p.dataset.id = e.id;
+  p.innerHTML = `
+    <div class="essay-top">
+      <div class="section-label">// Exam Prompt</div>
+      <textarea class="prompt-input" id="pr_${e.id}" placeholder="Paste the exam question here…" spellcheck="false" rows="3"></textarea>
+      <div class="task-type-row">
+        <label>Task Type</label>
+        <select id="tt2_${e.id}" onchange="onTTC('${e.id}')">
+          <option value="Task 2 — Essay">Task 2 — Essay</option>
+          <option value="Task 1 — Academic (Chart/Graph)">Task 1 — Academic (Chart/Graph)</option>
+          <option value="Task 1 — General (Letter)">Task 1 — General (Letter)</option>
+        </select>
+      </div>
+      <div id="imgSec_${e.id}" style="display:none">
+        <div class="section-label">// Chart / Graph / Map</div>
+        <div class="img-upload-area" id="ia_${e.id}" onclick="trigImg('${e.id}')">
+          <div class="img-placeholder" id="ip_${e.id}"><span class="icon">📊</span>Click to upload chart image</div>
+          <img id="ie_${e.id}" src="" alt="chart" style="display:none">
+          <button class="img-remove" onclick="rmImg(event,'${e.id}')">✕ remove</button>
+        </div>
+        <input type="file" id="ii_${e.id}" accept="image/*" style="display:none" onchange="hdImg(event,'${e.id}')">
+      </div>
+    </div>
+    <div class="essay-write">
+      <div class="editor-label">// Your Writing — no spellcheck, no autocorrect</div>
+      <textarea class="editor" id="ed_${e.id}"
+        placeholder="Start writing here. Write freely — exactly like the real exam."
+        spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"
+        data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></textarea>
+      <div class="editor-footer">
+        <div>
+          <div class="word-count"><span id="wc_${e.id}">0</span> words</div>
+          <div class="word-target" id="wct_${e.id}">Target: 250+ words (Task 2)</div>
+        </div>
+        <div class="no-check-label">no spellcheck · no autocorrect</div>
+      </div>
+    </div>`;
+  document.getElementById('appGrid').insertBefore(p, document.getElementById('sidebar'));
+  document.getElementById(`ed_${e.id}`).addEventListener('input', ()=>onEI(e.id));
+  document.getElementById(`pr_${e.id}`).addEventListener('input', ()=>{getE(e.id).prompt=document.getElementById(`pr_${e.id}`).value;debouncedAutoSave();});
+}
+
+/* ════════════════════════════════
+   TASK TYPE CHANGE
+════════════════════════════════ */
+function onTTC(id) {
+  const v=document.getElementById(`tt2_${id}`).value;
+  const e=getE(id); if(!e) return;
+  e.taskType=v;
+  e.selectedTask=v.includes('Task 1')?1:2;
+  const show=v.includes('Academic');
+  document.getElementById(`imgSec_${id}`).style.display=show?'block':'none';
+  if(activeId==id){selectedTask=e.selectedTask;syncTaskBtns();refreshWordTarget(e);}
+  debouncedAutoSave();
+}
+
+/* ════════════════════════════════
+   IMAGE
+════════════════════════════════ */
+function trigImg(id){if(!document.getElementById(`ia_${id}`).classList.contains('has-image'))document.getElementById(`ii_${id}`).click();}
+function hdImg(ev,id){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e2=>{const s=e2.target.result;getE(id).chartImg=s;
+    document.getElementById(`ie_${id}`).src=s;document.getElementById(`ie_${id}`).style.display='block';
+    document.getElementById(`ip_${id}`).style.display='none';document.getElementById(`ia_${id}`).classList.add('has-image');
+    debouncedAutoSave();};
+  r.readAsDataURL(f);
+}
+function rmImg(ev,id){
+  ev.stopPropagation();const e=getE(id);if(e)e.chartImg=null;
+  document.getElementById(`ie_${id}`).src='';document.getElementById(`ie_${id}`).style.display='none';
+  document.getElementById(`ip_${id}`).style.display='block';document.getElementById(`ia_${id}`).classList.remove('has-image');
+  document.getElementById(`ii_${id}`).value='';debouncedAutoSave();
+}
+
+/* ════════════════════════════════
+   EDITOR INPUT
+════════════════════════════════ */
+function onEI(id){
+  const e=getE(id);if(!e)return;
+  e.essay=document.getElementById(`ed_${id}`).value;
+  countWords(id);
+  if(activeId==id)refreshStats(e);
+  debouncedAutoSave();
+}
+
+function countWords(id){
+  const e=getE(id);if(!e)return 0;
+  const t=(e.essay||'').trim();
+  const n=t?t.split(/\s+/).filter(w=>w.length>0).length:0;
+  const wcEl=document.getElementById(`wc_${id}`);
+  const twEl=document.getElementById(`tw_${id}`);
+  if(wcEl)wcEl.textContent=n;
+  if(twEl)twEl.textContent=n+'w';
+  refreshWordTarget(e,n);
+  return n;
+}
+
+function refreshWordTarget(e,n){
+  const el=document.getElementById(`wct_${e.id}`);if(!el)return;
+  if(n===undefined){const t=(e.essay||'').trim();n=t?t.split(/\s+/).filter(w=>w.length>0).length:0;}
+  const tgt=wordTargets[e.selectedTask]||0;
+  if(tgt>0){el.textContent=`Target: ${tgt}+ words · ${n>=tgt?'✓ reached':(tgt-n)+' to go'}`;el.className='word-target'+(n>=tgt?' met':'');}
+  else{el.textContent='Free writing mode';el.className='word-target';}
+}
+
+/* ════════════════════════════════
+   TIMER
+════════════════════════════════ */
+function toggleTimer(){isRunning?pauseTimer():startTimer();}
+function startTimer(){
+  isRunning=true;
+  document.getElementById('startBtn').textContent='PAUSE';
+  document.getElementById('statusBadge').textContent='WRITING';
+  document.getElementById('statusBadge').className='badge active';
+  timerInterval=setInterval(tick,1000);
+}
+function pauseTimer(){
+  isRunning=false;clearInterval(timerInterval);
+  document.getElementById('startBtn').textContent='RESUME';
+  document.getElementById('statusBadge').textContent='PAUSED';
+  document.getElementById('statusBadge').className='badge warn';
+  document.getElementById('timerSub').textContent='Paused';
+}
+function resetTimer(){
+  clearInterval(timerInterval);isRunning=false;
+  const e=activeE();if(e)e.elapsed=0;
+  document.getElementById('startBtn').textContent='START';
+  document.getElementById('timerDisplay').textContent='00:00';
+  document.getElementById('timerDisplay').className='timer-display';
+  document.getElementById('timerSub').textContent='Press START to begin';
+  document.getElementById('statusBadge').textContent='READY';
+  document.getElementById('statusBadge').className='badge';
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('progressFill').className='progress-fill';
+  document.getElementById('statTime').textContent='00:00';
+  document.getElementById('statWpm').textContent='—';
+  document.getElementById('statStatus').textContent='Ready';
+  document.getElementById('statStatus').className='val green';
+  if(e)updTabTimer(e,0);
+}
+
+function tick(){
+  const e=activeE();if(!e)return;
+  e.elapsed++;
+  updTimerDisplay(e);
+  updProgress(e);
+  updWpm(e);
+  updTabTimer(e,e.elapsed);
+}
+
+function selectTask(t){
+  selectedTask=t;
+  const e=activeE();if(e)e.selectedTask=t;
+  syncTaskBtns();
+  if(e)refreshWordTarget(e);
+  if(!isRunning){document.getElementById('timerSub').textContent=getSubtext();document.getElementById('progressFill').style.width='0%';}
+}
+
+function syncTaskBtns(){
+  [['taskBtn1',1],['taskBtn2',2],['taskBtnFree',0]].forEach(([id,v])=>
+    document.getElementById(id).className='task-btn'+(selectedTask===v?' selected':''));
+}
+
+function getSubtext(){
+  if(selectedTask===0)return 'Free writing — no time limit';
+  return `Target: ${taskTargets[selectedTask]/60} min · ${selectedTask===1?'≥150':'≥250'} words`;
+}
+
+function pad(n){return String(n).padStart(2,'0');}
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return h>0?`${pad(h)}:${pad(m)}:${pad(sec)}`:`${pad(m)}:${pad(sec)}`;}
+
+function updTimerDisplay(e){
+  const tgt=taskTargets[selectedTask];
+  document.getElementById('timerDisplay').textContent=fmt(e.elapsed);
+  document.getElementById('statTime').textContent=fmt(e.elapsed);
+  const d=document.getElementById('timerDisplay');
+  if(tgt>0&&e.elapsed>tgt){
+    d.className='timer-display overtime';
+    const ov=e.elapsed-tgt;
+    document.getElementById('timerSub').textContent=`+${fmt(ov)} over time`;
+    document.getElementById('statStatus').textContent='Overtime';
+    document.getElementById('statStatus').className='val red';
+  } else {
+    d.className='timer-display running';
+    if(tgt>0){
+      const rem=tgt-e.elapsed;
+      document.getElementById('timerSub').textContent=`${fmt(rem)} remaining`;
+      if(rem<=300){document.getElementById('statStatus').textContent='⚠ 5 min left';document.getElementById('statStatus').className='val amber';}
+      else{document.getElementById('statStatus').textContent='Writing';document.getElementById('statStatus').className='val green';}
+    }
+  }
+}
+
+function updProgress(e){
+  const tgt=taskTargets[selectedTask];if(!tgt)return;
+  const f=document.getElementById('progressFill');
+  f.style.width=Math.min((e.elapsed/tgt)*100,100)+'%';
+  f.className='progress-fill'+(e.elapsed>tgt?' overtime':'');
+}
+
+function updWpm(e){
+  if(e.elapsed<10)return;
+  const t=(e.essay||'').trim();
+  const n=t?t.split(/\s+/).filter(w=>w.length>0).length:0;
+  document.getElementById('statWpm').textContent=Math.round(n/(e.elapsed/60));
+}
+
+function updTabTimer(e,sec){
+  const el=document.getElementById(`tt_${e.id}`);if(!el)return;
+  el.textContent=fmt(sec);
+  const tgt=taskTargets[e.selectedTask];
+  el.className='tab-timer'+(isRunning&&activeId==e.id?' running':'')+(tgt&&sec>tgt?' overtime':'');
+}
+
+function syncTimerDisplay(e){
+  document.getElementById('timerDisplay').textContent=fmt(e.elapsed);
+  document.getElementById('statTime').textContent=fmt(e.elapsed);
+  const tgt=taskTargets[e.selectedTask];
+  document.getElementById('progressFill').style.width=tgt?Math.min((e.elapsed/tgt)*100,100)+'%':'0%';
+  document.getElementById('timerSub').textContent=isRunning?getSubtext():'Press START to begin';
+}
+
+function refreshStats(e){
+  const idx=essays.indexOf(e)+1;
+  document.getElementById('statEssay').textContent=`Essay ${idx}`;
+  document.getElementById('statTask').textContent=e.taskType?e.taskType.split('—')[0].trim():'—';
+  const t=(e.essay||'').trim();
+  document.getElementById('statWords').textContent=t?t.split(/\s+/).filter(w=>w.length>0).length:0;
+  document.getElementById('statTime').textContent=fmt(e.elapsed);
+}
+
+/* ════════════════════════════════
+   AUTOSAVE / RESTORE
+════════════════════════════════ */
+let saveT=null;
+function debouncedAutoSave(){clearTimeout(saveT);saveT=setTimeout(autoSave,1500);}
+
+function autoSave(){
+  try{
+    localStorage.setItem('dojo_v3',JSON.stringify({
+      v:3,savedAt:Date.now(),
+      studentName:document.getElementById('studentName').value,
+      instructorName:document.getElementById('instructorName').value,
+      targetBand:document.getElementById('targetBand').value,
+      sessionNotes:document.getElementById('sessionNotes').value,
+      activeId,selectedTask,
+      essays:essays.map(e=>({...e}))
+    }));
+    flashSaved();
+  }catch(err){}
+}
+
+function flashSaved(){
+  document.getElementById('autosaveDot').className='autosave-dot saved';
+  document.getElementById('autosaveText').textContent='saved';
+  setTimeout(()=>{document.getElementById('autosaveDot').className='autosave-dot';document.getElementById('autosaveText').textContent='auto-saved';},2000);
+}
+
+function restoreDraft(){
+  try{
+    const raw=localStorage.getItem('dojo_v3');if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(d.v!==3)return false;
+    if(Date.now()-d.savedAt>24*60*60*1000){localStorage.removeItem('dojo_v3');return false;}
+    if(d.studentName)document.getElementById('studentName').value=d.studentName;
+    if(d.instructorName)document.getElementById('instructorName').value=d.instructorName;
+    if(d.targetBand)document.getElementById('targetBand').value=d.targetBand;
+    if(d.sessionNotes)document.getElementById('sessionNotes').value=d.sessionNotes;
+    if(d.selectedTask!==undefined){selectedTask=d.selectedTask;syncTaskBtns();}
+    if(d.essays&&d.essays.length){
+      d.essays.forEach((s,i)=>{
+        const e=mkEssay(i+1);Object.assign(e,s);essays.push(e);
+        buildTab(e);buildPanel(e);
+        setTimeout(()=>{
+          const prEl=document.getElementById(`pr_${e.id}`);
+          const edEl=document.getElementById(`ed_${e.id}`);
+          const ttEl=document.getElementById(`tt2_${e.id}`);
+          if(prEl)prEl.value=e.prompt||'';
+          if(edEl)edEl.value=e.essay||'';
+          if(ttEl){ttEl.value=e.taskType||'Task 2 — Essay';onTTC(e.id);}
+          if(e.chartImg){
+            document.getElementById(`ie_${e.id}`).src=e.chartImg;
+            document.getElementById(`ie_${e.id}`).style.display='block';
+            document.getElementById(`ip_${e.id}`).style.display='none';
+            document.getElementById(`ia_${e.id}`).classList.add('has-image');
+          }
+          countWords(e.id);
+        },0);
+      });
+      const toAct=d.activeId&&essays.find(e=>e.id==d.activeId)?d.activeId:essays[0].id;
+      switchTo(toAct);
+      document.getElementById('autosaveText').textContent='draft restored';
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+/* ════════════════════════════════
+   GOOGLE OAUTH + DRIVE API
+════════════════════════════════ */
+const CLIENT_ID = '556922190622-p0kevo5l04gqme4lm1tv1bk0mdao2f69.apps.googleusercontent.com';
+const SCOPES    = 'https://www.googleapis.com/auth/drive.file';
+let tokenClient = null;
+let accessToken = null;
+let pendingUpload = null;
+
+function initGoogleAuth() {
+  if (typeof google === 'undefined' || !google?.accounts?.oauth2) {
+    setTimeout(initGoogleAuth, 300);
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: (resp) => {
+      if (resp.error) { showToast('❌ Google sign-in failed: ' + resp.error); return; }
+      accessToken = resp.access_token;
+      if (pendingUpload) {
+        const p = pendingUpload; pendingUpload = null;
+        if (p.all) doUploadAll(p.name, p.date);
+        else doUploadOne(p.e, p.filename);
+      }
+    }
+  });
+}
+
+function requestToken(payload) {
+  if (!tokenClient) { showToast('⏳ Google Auth chưa sẵn sàng, thử lại…'); setTimeout(()=>{requestToken(payload);}, 500); return; }
+  pendingUpload = payload;
+  tokenClient.requestAccessToken({prompt: ''});
+}
+
+/* ── upload one essay ── */
+function exportActive() {
+  const e = activeE(); if (!e) return;
+  const name = document.getElementById('studentName').value || 'student';
+  const date = new Date().toISOString().slice(0,10);
+  const filename = `IELTS_Essay${essays.indexOf(e)+1}_${name.replace(/\s+/g,'_')}_${date}`;
+  saveToHistory(e);
+  if (accessToken) { doUploadOne(e, filename); }
+  else { requestToken({e, filename, all: false}); }
+}
+
+/* ── upload all essays ── */
+function exportAll() {
+  const name = document.getElementById('studentName').value || 'student';
+  const date = new Date().toISOString().slice(0,10);
+  essays.forEach(e => saveToHistory(e));
+  if (accessToken) { doUploadAll(name, date); }
+  else { requestToken({all: true, name, date}); }
+}
+
+/* ── build plain-text content ── */
+function buildContent(e, num) {
+  const name  = document.getElementById('studentName').value||'(unnamed)';
+  const inst  = document.getElementById('instructorName').value||'—';
+  const band  = document.getElementById('targetBand').value||'—';
+  const notes = document.getElementById('sessionNotes').value||'—';
+  const date  = document.getElementById('sessionDate').value;
+  const t     = (e.essay||'').trim();
+  const wc    = t ? t.split(/\s+/).filter(w=>w.length>0).length : 0;
+  return `IELTS WRITING — SUBMISSION
+══════════════════════════════════════════════════
+
+STUDENT:         ${name}
+DATE:            ${date}
+ESSAY:           ${num||essays.indexOf(e)+1} of ${essays.length}
+TASK TYPE:       ${e.taskType||'—'}
+TARGET BAND:     ${band}
+INSTRUCTOR:      ${inst}
+NOTES:           ${notes}
+
+TIME TAKEN:      ${fmt(e.elapsed)}
+WORD COUNT:      ${wc} words
+
+══════════════════════════════════════════════════
+EXAM PROMPT
+══════════════════════════════════════════════════
+
+${e.prompt||'(no prompt entered)'}
+
+══════════════════════════════════════════════════
+STUDENT RESPONSE
+══════════════════════════════════════════════════
+
+${e.essay||'(no essay)'}
+
+══════════════════════════════════════════════════
+[End of submission]`;
+}
+
+/* ── actual Drive upload → auto convert to Docs ── */
+async function doUploadOne(e, filename) {
+  showToast('⬆️ Uploading to Google Docs…');
+  try {
+    const content = buildContent(e);
+    const docId   = await uploadToDrive(filename, content);
+    showToast('✅ Opened in Google Docs!');
+    setTimeout(() => window.open(`https://docs.google.com/document/d/${docId}/edit`, '_blank'), 400);
+  } catch(err) {
+    console.error(err);
+    if (err.status === 401) { accessToken = null; exportActive(); }
+    else showToast('❌ Upload failed: ' + (err.message||err));
+  }
+}
+
+async function doUploadAll(name, date) {
+  showToast(`⬆️ Uploading ${essays.length} essays…`);
+  try {
+    const sep     = '\n\n\n' + '═'.repeat(50) + '\n\n\n';
+    const header  = `IELTS WRITING — FULL SESSION (${essays.length} essays)\nStudent: ${name} · Date: ${date}\n\n${'═'.repeat(50)}\n\n\n`;
+    const content = header + essays.map((e,i) => buildContent(e, i+1)).join(sep);
+    const filename = `IELTS_AllEssays_${name.replace(/\s+/g,'_')}_${date}`;
+    const docId   = await uploadToDrive(filename, content);
+    showToast(`✅ All ${essays.length} essays in Google Docs!`);
+    setTimeout(() => window.open(`https://docs.google.com/document/d/${docId}/edit`, '_blank'), 400);
+  } catch(err) {
+    console.error(err);
+    if (err.status === 401) { accessToken = null; exportAll(); }
+    else showToast('❌ Upload failed: ' + (err.message||err));
+  }
+}
+
+async function uploadToDrive(filename, textContent) {
+  const boundary = '-------ielts_commit_boundary';
+  const delimiter = `\r\n--${boundary}\r\n`;
+  const closeDelimiter = `\r\n--${boundary}--`;
+
+  const metadata = JSON.stringify({
+    name: filename,
+    mimeType: 'application/vnd.google-apps.document'   // auto-convert to Google Docs
+  });
+
+  const body =
+    delimiter +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    metadata +
+    delimiter +
+    'Content-Type: text/plain; charset=UTF-8\r\n\r\n' +
+    textContent +
+    closeDelimiter;
+
+  const resp = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + accessToken,
+        'Content-Type': `multipart/related; boundary="${boundary}"`
+      },
+      body
+    }
+  );
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(()=>({}));
+    throw { status: resp.status, message: err?.error?.message || resp.statusText };
+  }
+  const data = await resp.json();
+  return data.id;
+}
+
+/* ════════════════════════════════
+   HISTORY
+════════════════════════════════ */
+function saveToHistory(e){
+  try{
+    const raw=localStorage.getItem('dojo_history');
+    const h=raw?JSON.parse(raw):[];
+    const t=(e.essay||'').trim();
+    const wc=t?t.split(/\s+/).filter(w=>w.length>0).length:0;
+    h.unshift({id:Date.now(),savedAt:Date.now(),
+      studentName:document.getElementById('studentName').value,
+      taskType:e.taskType,prompt:e.prompt,essay:e.essay,wordCount:wc,elapsed:e.elapsed,
+      targetBand:document.getElementById('targetBand').value,
+      instructorName:document.getElementById('instructorName').value});
+    if(h.length>30)h.pop();
+    localStorage.setItem('dojo_history',JSON.stringify(h));renderHistory();
+  }catch(err){}
+}
+
+function cleanOldHistory(){
+  try{
+    const raw=localStorage.getItem('dojo_history');if(!raw)return;
+    const now=Date.now();
+    localStorage.setItem('dojo_history',JSON.stringify(JSON.parse(raw).filter(h=>now-h.savedAt<24*60*60*1000)));
+  }catch(e){}
+}
+
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  try{
+    const raw=localStorage.getItem('dojo_history');
+    if(!raw){list.innerHTML='<div class="empty-history">No sessions yet</div>';return;}
+    const h=JSON.parse(raw);
+    if(!h.length){list.innerHTML='<div class="empty-history">No sessions yet</div>';return;}
+    list.innerHTML=h.map((s,i)=>{
+      const d=new Date(s.savedAt);
+      const ts=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      const st=s.taskType?s.taskType.split('—')[0].trim():'Task';
+      return `<div class="history-item" onclick="openHM(${i})">
+        <div class="h-task">${st}</div>
+        <div class="h-prompt">${s.prompt||'(no prompt)'}</div>
+        <div class="h-meta"><span>${ts}</span><span>${s.wordCount||0} words</span></div>
+      </div>`;
+    }).join('');
+  }catch(e){list.innerHTML='<div class="empty-history">No sessions yet</div>';}
+}
+
+function clearHistory(){
+  if(!confirm('Clear all history?'))return;
+  localStorage.removeItem('dojo_history');renderHistory();showToast('History cleared');
+}
+
+function openHM(i){
+  try{
+    const s=JSON.parse(localStorage.getItem('dojo_history'))[i];
+    modalSession=s;
+    document.getElementById('modalTitle').textContent=s.taskType||'Session';
+    const d=new Date(s.savedAt);
+    document.getElementById('modalSub').textContent=`${d.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})} · ${s.wordCount||0} words · ${s.studentName||'Unknown'}`;
+    document.getElementById('modalContent').textContent=s.essay||'(no content)';
+    document.getElementById('modalBg').classList.add('open');
+  }catch(e){}
+}
+
+function closeModal(e){if(e.target===document.getElementById('modalBg'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modalBg').classList.remove('open');}
+
+function loadHistorySession(){
+  if(!modalSession)return;
+  const e=mkEssay(essays.length+1);
+  e.prompt=modalSession.prompt||'';e.essay=modalSession.essay||'';e.taskType=modalSession.taskType||'Task 2 — Essay';
+  essays.push(e);buildTab(e);buildPanel(e);switchTo(e.id);
+  setTimeout(()=>{
+    document.getElementById(`pr_${e.id}`).value=e.prompt;
+    document.getElementById(`ed_${e.id}`).value=e.essay;
+    document.getElementById(`tt2_${e.id}`).value=e.taskType;
+    onTTC(e.id);countWords(e.id);
+  },0);
+  closeModalDirect();showToast('Loaded into new essay tab!');
+}
+
+/* ════════════════════════════════
+   TOAST
+════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
